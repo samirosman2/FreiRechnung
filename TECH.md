@@ -11,12 +11,13 @@ Stack: the tools Samir already knows. Nothing exotic, nothing that needs a serve
 | **Vercel, Hobby plan** | Free, no expiry for a static site. `vercel.json` with static output only — no serverless functions, so there is no function timeout to hit. Deploy from GitHub: push to `main` = live. |
 | **No backend, no database, no login** | The public tool stores nothing. Accounts, archive and reminders come later with the SaaS stage (Supabase then). |
 
-## AI layer — OpenRouter, called from the browser
+## AI layer — OpenRouter or Google Gemini, called from the browser
 
 - **Endpoint:** `POST https://openrouter.ai/api/v1/chat/completions`, `Authorization: Bearer <key>`, key read from `sessionStorage` at call time.
 - **Primary model:** `nvidia/nemotron-3.5-super-vl:free` — vision model, 1M context, built for document intelligence (OCRBench v2 rank 2/33; used in production for receipt-to-JSON).
 - **Fallback:** `google/gemma-4-31b-it:free` — also takes images. Use it if the primary returns a 404/429 or is retired.
 - **Last resort:** `openrouter/free` — OpenRouter picks a free model that fits the request.
+- **Google Gemini (second provider):** `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, key as the `?key=` query parameter, key read from `sessionStorage` at call time. Model: `gemini-3.5-flash-lite` — Google's replacement for the retired `gemini-2.5-flash` (brand-new keys got a 404 on it). Free key from Google AI Studio (https://aistudio.google.com/app/apikey), no card needed; free tier.
 - **Limits (checked 24 Dec 2026):** 20 requests/min; 50 requests/day on a fresh account, 1,000/day after a one-time $10 credit purchase (credits are not spent on free models). Free models rotate — that is why the model ID lives in `config.js` only.
 - **Privacy:** free endpoints may log prompts (NVIDIA logs session data on the free endpoint). Acceptable for a demo where the user converts their own invoice. The SaaS stage must switch to a paid model with a no-training provider for real customer invoices, and the app must say so.
 
@@ -68,7 +69,7 @@ drop()      // sessionStorage.removeItem('or-key') — called on every task comp
 ```
 
 - Never `localStorage`, never cookies, never a `.env` file with a real key, never a key in the repo.
-- The key input explains in one line: "Your key is used for this task only, then deleted. Get a free key at openrouter.ai/keys."
+- The key input explains in one line: "Your key is used for this task only, then deleted. Get a free key at openrouter.ai/keys or aistudio.google.com/app/apikey."
 - Rate-limit errors (429) and missing-key states get a plain-language message in Arabic, English or German, not a raw API error.
 
 ## Languages

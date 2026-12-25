@@ -38,6 +38,7 @@ Draft layout for the public repo. One responsibility per file; nothing here need
     │   └── DownloadButton.jsx    # ZUGFeRD PDF / XRechnung XML / readable PDF
     ├── lib/
     │   ├── openrouter.js     # POST to OpenRouter chat completions; key from sessionStorage
+    │   ├── gemini.js         # POST to Gemini generateContent; key from sessionStorage
     │   ├── pdfToImages.js    # pdf.js: render PDF pages to images for the vision model
     │   ├── extract.js        # prompt + strict JSON schema for invoice fields
     │   ├── validate.js       # totals add up? mandatory EN 16931 fields present?

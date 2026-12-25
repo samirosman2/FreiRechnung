@@ -5,6 +5,8 @@
 
 ---
 
+![FreiRechnung — main page](docs/screenshot-main.png)
+
 ## What it does
 
 **Task 1 — Make an E-Rechnung from a PDF or photo**

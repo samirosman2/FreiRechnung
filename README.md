@@ -47,12 +47,6 @@ npm run dev
 
 Open http://localhost:5173. Get a free OpenRouter API key at https://openrouter.ai/keys — no credit card needed for free models.
 
-## Roadmap
-
-1. **Now:** the two tasks above, free, public, no login.
-2. **Next:** accounts, sending by email, reminders, 8-year archive, DATEV/CSV export for the Steuerberater.
-3. **Later:** a full SaaS for freelancers, sole proprietors and GbRs — in Arabic, English and German.
-
 ## Disclaimer
 
 This tool checks format and completeness. It is not tax or legal advice, and it does not file taxes. Your Steuerberater stays responsible for tax questions.

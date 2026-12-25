@@ -42,12 +42,9 @@ React + Vite + Tailwind CSS, hosted as a static site on Vercel (Hobby plan, free
 
 ## Run it locally
 
-```bash
-npm install
-npm run dev
-```
+No build step — the app is a single file. Open `index.html` in your browser (or serve the folder with `python3 -m http.server` and open http://localhost:8000).
 
-Open http://localhost:5173. Get a free API key — OpenRouter at https://openrouter.ai/keys, or Google Gemini at https://aistudio.google.com/app/apikey — no credit card needed for either.
+Get a free API key — OpenRouter at https://openrouter.ai/keys, or Google Gemini at https://aistudio.google.com/app/apikey — no credit card needed for either.
 
 ## Disclaimer
 

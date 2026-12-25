@@ -308,7 +308,7 @@ legend{font-weight:800;padding:0 8px;font-size:1rem}
           <span data-i18n="makeBtn">Create from PDF or photo</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
-        <p class="small" data-i18n="makeNote">Needs your own free OpenRouter API key — it stays in this browser session only.</p>
+        <p class="small" data-i18n="makeNote">Needs your own free API key — OpenRouter or Google Gemini — it stays in this browser session only.</p>
       </article>
 
       <article class="task-card">
@@ -380,9 +380,16 @@ legend{font-weight:800;padding:0 8px;font-size:1rem}
       <div class="alert error" id="make-file-error" role="alert"></div>
 
       <div class="key-box">
-        <h3 data-i18n="keyTitle">2 · Your OpenRouter API key</h3>
+        <h3 id="key-title" data-i18n="keyTitle">2 · Your OpenRouter API key</h3>
         <p class="hint" data-i18n="keyHint">The key is kept in this browser session only and is dropped automatically as soon as your task is finished — a new task needs it entered again.</p>
-        <label class="flabel" for="api-key" data-i18n="keyLabel">OpenRouter API key</label>
+        <label class="flabel" for="ai-provider" data-i18n="providerLabel">AI provider</label>
+        <div class="field">
+          <select id="ai-provider">
+            <option value="openrouter" selected>OpenRouter</option>
+            <option value="gemini">Google Gemini</option>
+          </select>
+        </div>
+        <label class="flabel" id="key-label" for="api-key" data-i18n="keyLabel">OpenRouter API key</label>
         <div class="key-row">
           <div class="grow">
             <input type="password" id="api-key" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
@@ -390,15 +397,15 @@ legend{font-weight:800;padding:0 8px;font-size:1rem}
           <button class="btn secondary" type="button" id="key-toggle" data-i18n="show">Show</button>
         </div>
         <p class="small mt">
-          <span data-i18n="keyGet">No key yet? Get a free one at</span>
-          <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>
-          <span data-i18n="keyFree">— the model used here is free (20 requests/minute, 50/day on a fresh account).</span>
+          <span id="key-get" data-i18n="keyGet">No key yet? Get a free one at</span>
+          <a id="key-help-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>
+          <span id="key-free" data-i18n="keyFree">— the model used here is free (20 requests/minute, 50/day on a fresh account).</span>
         </p>
         <p class="small" data-i18n="privacyNote">Privacy: free model endpoints may log what is sent to them. That is fine for a demo with your own invoice — for real customer invoices, use a paid model later.</p>
         <div class="model-note">
           <b data-i18n="modelTitle">AI model that reads your invoice</b>
-          <span class="model-row"><span data-i18n="modelPrimaryLabel">Main model</span>: <code dir="ltr">nvidia/nemotron-3.5-super-vl:free</code></span>
-          <span class="model-row"><span data-i18n="modelFallbackLabel">Backup model, if the main one is busy</span>: <code dir="ltr">google/gemma-4-31b-it:free</code></span>
+          <span class="model-row"><span id="model-primary-label" data-i18n="modelPrimaryLabel">Main model</span>: <code id="model-primary-code" dir="ltr">nvidia/nemotron-3.5-super-vl:free</code><span id="model-free-tier"></span></span>
+          <span class="model-row" id="model-fallback-row"><span data-i18n="modelFallbackLabel">Backup model, if the main one is busy</span>: <code dir="ltr">google/gemma-4-31b-it:free</code></span>
         </div>
         <div class="actions mt">
           <button class="btn primary" type="button" id="extract-btn">
@@ -578,7 +585,7 @@ legend{font-weight:800;padding:0 8px;font-size:1rem}
 
 <footer>
   <div class="wrap">
-    <p><b data-i18n="footerTitle">About this prototype</b> — <span data-i18n="footerAbout">A public prototype built to explore Germany's move to e-invoicing. Everything runs in your browser: no server, no account, no stored data. The only thing that ever leaves your device is the invoice image you choose to send to OpenRouter with your own key.</span></p>
+    <p><b data-i18n="footerTitle">About this prototype</b> — <span data-i18n="footerAbout">A public prototype built to explore Germany's move to e-invoicing. Everything runs in your browser: no server, no account, no stored data. The only thing that ever leaves your device is the invoice image you choose to send to your chosen AI provider (OpenRouter or Google Gemini) with your own key.</span></p>
     <p data-i18n="disclaimer">Disclaimer: this tool checks format and completeness against EN 16931 basics. It is not tax or legal advice, and it does not replace checking the invoice yourself or asking your Steuerberater.</p>
   </div>
 </footer>
@@ -598,7 +605,7 @@ en:{
   makeLi2:"Missing mandatory items are flagged for you to fill in",
   makeLi3:"Download a valid XRechnung XML file",
   makeBtn:"Create from PDF or photo",
-  makeNote:"Needs your own free OpenRouter API key — it stays in this browser session only.",
+  makeNote:"Needs your own free API key — OpenRouter or Google Gemini — it stays in this browser session only.",
   readTitle:"Read an E-Rechnung",
   readDesc:"Got an XRechnung XML file you can't open? See it as a clean, readable invoice.",
   readLi1:"Parsed entirely in your browser — no AI, no key",
@@ -623,6 +630,12 @@ en:{
   keyTitle:"2 · Your OpenRouter API key",
   keyHint:"The key is kept in this browser session only and is dropped automatically as soon as your task is finished — a new task needs it entered again.",
   keyLabel:"OpenRouter API key", show:"Show", hide:"Hide",
+  providerLabel:"AI provider",
+  keyTitleGemini:"2 · Your Google AI Studio API key",
+  keyLabelGemini:"Google AI Studio API key",
+  keyGetGemini:"No key yet? Create one for free in Google AI Studio at",
+  keyFreeGemini:"— the key is free to create, and the Gemini model used here is on the free tier.",
+  modelLabel:"Model", modelFreeTier:"(free tier)",
   keyGet:"No key yet? Get a free one at",
   keyFree:"— the model used here is free (20 requests/minute, 50/day on a fresh account).",
   privacyNote:"Privacy: free model endpoints may log what is sent to them. That is fine for a demo with your own invoice — for real customer invoices, use a paid model later.",
@@ -658,7 +671,7 @@ en:{
   sampleNote:"A fictional IT freelancer in Hannover billing a fictional GmbH — no file needed.",
   downloadPdf:"Download as PDF",
   footerTitle:"About this prototype",
-  footerAbout:"A public prototype built to explore Germany's move to e-invoicing. Everything runs in your browser: no server, no account, no stored data. The only thing that ever leaves your device is the invoice image you choose to send to OpenRouter with your own key.",
+  footerAbout:"A public prototype built to explore Germany's move to e-invoicing. Everything runs in your browser: no server, no account, no stored data. The only thing that ever leaves your device is the invoice image you choose to send to your chosen AI provider (OpenRouter or Google Gemini) with your own key.",
   disclaimer:"Disclaimer: this tool checks format and completeness against EN 16931 basics. It is not tax or legal advice, and it does not replace checking the invoice yourself or asking your Steuerberater.",
   invoiceWord:"Invoice", vatIdLabel:"VAT ID", buyerRefLabel:"Buyer reference",
   subtotalNet:"Net total", vatTotalLabel:"VAT total", grossTotal:"Gross total",
@@ -674,6 +687,10 @@ en:{
   errInvalidJson:"The AI answer could not be understood as invoice data. Please try again — a clearer, straight photo of the invoice usually helps.",
   errAiGeneric:"The AI service returned an error ({status}). Please try again in a moment.",
   errNetwork:"Could not reach OpenRouter. Please check your internet connection and try again.",
+  errNoKeyGemini:"Please enter your Google AI Studio API key first. You can create a free one at aistudio.google.com/app/apikey.",
+  errBadKeyGemini:"Google Gemini rejected this key. Please check that you copied the whole key from Google AI Studio and that it is still active.",
+  errRateGemini:"Rate limit reached (429) on the Gemini free tier. Please wait a little and try again.",
+  errNetworkGemini:"Could not reach Google Gemini. Please check your internet connection and try again.",
   errPdfRender:"This PDF could not be turned into images in your browser. Please upload the invoice as an image instead — a photo or screenshot of the invoice works well.",
   errFileType:"That file type is not supported here. Please upload a PDF, JPG or PNG of your invoice.",
   errXmlType:"That does not look like an XML file. Please choose the .xml file of the E-Rechnung.",
@@ -708,7 +725,7 @@ de:{
   makeLi2:"Fehlende Pflichtangaben werden markiert, damit Sie sie ergänzen",
   makeLi3:"Gültige XRechnung als XML-Datei herunterladen",
   makeBtn:"Aus PDF oder Foto erstellen",
-  makeNote:"Benötigt Ihren eigenen kostenlosen OpenRouter-API-Schlüssel — er bleibt nur in dieser Browser-Sitzung.",
+  makeNote:"Benötigt Ihren eigenen kostenlosen API-Schlüssel — OpenRouter oder Google Gemini — er bleibt nur in dieser Browser-Sitzung.",
   readTitle:"E-Rechnung lesen",
   readDesc:"Sie haben eine XRechnung als XML-Datei, die sich nicht öffnen lässt? Sehen Sie sie als saubere, lesbare Rechnung.",
   readLi1:"Wird komplett in Ihrem Browser gelesen — keine KI, kein Schlüssel",
@@ -733,6 +750,12 @@ de:{
   keyTitle:"2 · Ihr OpenRouter-API-Schlüssel",
   keyHint:"Der Schlüssel wird nur in dieser Browser-Sitzung gespeichert und automatisch gelöscht, sobald Ihre Aufgabe fertig ist — für eine neue Aufgabe müssen Sie ihn erneut eingeben.",
   keyLabel:"OpenRouter-API-Schlüssel", show:"Anzeigen", hide:"Verbergen",
+  providerLabel:"KI-Anbieter",
+  keyTitleGemini:"2 · Ihr Google-AI-Studio-API-Schlüssel",
+  keyLabelGemini:"Google-AI-Studio-API-Schlüssel",
+  keyGetGemini:"Noch kein Schlüssel? Erstellen Sie kostenlos einen in Google AI Studio unter",
+  keyFreeGemini:"— der Schlüssel ist kostenlos zu erstellen, und das hier verwendete Gemini-Modell läuft in der kostenlosen Stufe.",
+  modelLabel:"Modell", modelFreeTier:"(kostenlose Stufe)",
   keyGet:"Noch kein Schlüssel? Kostenlos erhältlich unter",
   keyFree:"— das hier verwendete Modell ist kostenlos (20 Anfragen/Minute, 50/Tag bei einem neuen Konto).",
   privacyNote:"Datenschutz: Kostenlose Modell-Endpunkte können protokollieren, was an sie gesendet wird. Für eine Demo mit Ihrer eigenen Rechnung ist das in Ordnung — für echte Kundenrechnungen später ein bezahltes Modell nutzen.",
@@ -768,7 +791,7 @@ de:{
   sampleNote:"Ein fiktiver IT-Freelancer in Hannover rechnet an eine fiktive GmbH ab — keine Datei nötig.",
   downloadPdf:"Als PDF herunterladen",
   footerTitle:"Über diesen Prototyp",
-  footerAbout:"Ein öffentlicher Prototyp, der Deutschlands Umstieg auf die E-Rechnung erkundet. Alles läuft in Ihrem Browser: kein Server, kein Konto, keine gespeicherten Daten. Das Einzige, was Ihr Gerät je verlässt, ist das Rechnungsbild, das Sie mit Ihrem eigenen Schlüssel an OpenRouter senden.",
+  footerAbout:"Ein öffentlicher Prototyp, der Deutschlands Umstieg auf die E-Rechnung erkundet. Alles läuft in Ihrem Browser: kein Server, kein Konto, keine gespeicherten Daten. Das Einzige, was Ihr Gerät je verlässt, ist das Rechnungsbild, das Sie mit Ihrem eigenen Schlüssel an Ihren gewählten KI-Anbieter (OpenRouter oder Google Gemini) senden.",
   disclaimer:"Hinweis: Dieses Tool prüft Format und Vollständigkeit nach den Grundlagen der EN 16931. Es ist keine Steuer- oder Rechtsberatung und ersetzt weder Ihre eigene Prüfung noch den Rat Ihres Steuerberaters.",
   invoiceWord:"Rechnung", vatIdLabel:"USt-IdNr.", buyerRefLabel:"Käuferreferenz",
   subtotalNet:"Nettosumme", vatTotalLabel:"MwSt.-Summe", grossTotal:"Bruttosumme",
@@ -784,6 +807,10 @@ de:{
   errInvalidJson:"Die Antwort der KI konnte nicht als Rechnungsdaten verstanden werden. Bitte erneut versuchen — ein klareres, gerades Foto der Rechnung hilft meist.",
   errAiGeneric:"Der KI-Dienst hat einen Fehler zurückgegeben ({status}). Bitte versuchen Sie es gleich noch einmal.",
   errNetwork:"OpenRouter konnte nicht erreicht werden. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+  errNoKeyGemini:"Bitte geben Sie zuerst Ihren Google-AI-Studio-API-Schlüssel ein. Einen kostenlosen können Sie unter aistudio.google.com/app/apikey erstellen.",
+  errBadKeyGemini:"Google Gemini hat diesen Schlüssel abgelehnt. Bitte prüfen Sie, ob Sie den ganzen Schlüssel aus Google AI Studio kopiert haben und ob er noch aktiv ist.",
+  errRateGemini:"Rate-Limit erreicht (429) in der kostenlosen Gemini-Stufe. Bitte warten Sie kurz und versuchen Sie es erneut.",
+  errNetworkGemini:"Google Gemini konnte nicht erreicht werden. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
   errPdfRender:"Dieses PDF konnte in Ihrem Browser nicht in Bilder umgewandelt werden. Bitte laden Sie die Rechnung stattdessen als Bild hoch — ein Foto oder Screenshot der Rechnung funktioniert gut.",
   errFileType:"Dieser Dateityp wird hier nicht unterstützt. Bitte laden Sie ein PDF, JPG oder PNG Ihrer Rechnung hoch.",
   errXmlType:"Das sieht nicht nach einer XML-Datei aus. Bitte wählen Sie die .xml-Datei der E-Rechnung.",
@@ -818,7 +845,7 @@ ar:{
   makeLi2:"الحقول الإلزامية الناقصة تُعلَّم بوضوح لتملأها",
   makeLi3:"تنزيل ملف XRechnung صالح بصيغة XML",
   makeBtn:"إنشاء من PDF أو صورة",
-  makeNote:"يحتاج مفتاح OpenRouter API المجاني الخاص بك — يبقى في جلسة المتصفح هذه فقط.",
+  makeNote:"يحتاج مفتاح API المجاني الخاص بك — OpenRouter أو Google Gemini — يبقى في جلسة المتصفح هذه فقط.",
   readTitle:"قراءة فاتورة إلكترونية",
   readDesc:"وصلك ملف XRechnung بصيغة XML لا تستطيع فتحه؟ اعرضه كفاتورة نظيفة وسهلة القراءة.",
   readLi1:"يُقرأ بالكامل في متصفحك — بدون ذكاء اصطناعي وبدون مفتاح",
@@ -843,6 +870,12 @@ ar:{
   keyTitle:"2 · مفتاح OpenRouter API الخاص بك",
   keyHint:"يُحفظ المفتاح في جلسة المتصفح هذه فقط ويُحذف تلقائيًا فور انتهاء مهمتك — والمهمة الجديدة تحتاج إدخاله من جديد.",
   keyLabel:"مفتاح OpenRouter API", show:"إظهار", hide:"إخفاء",
+  providerLabel:"مزود الذكاء الاصطناعي",
+  keyTitleGemini:"2 · مفتاح Google AI Studio API الخاص بك",
+  keyLabelGemini:"مفتاح Google AI Studio API",
+  keyGetGemini:"ليس لديك مفتاح بعد؟ أنشئ واحدًا مجانًا في Google AI Studio من",
+  keyFreeGemini:"— إنشاء المفتاح مجاني، ونموذج Gemini المستخدم هنا ضمن الخطة المجانية.",
+  modelLabel:"النموذج", modelFreeTier:"(الخطة المجانية)",
   keyGet:"ليس لديك مفتاح بعد؟ احصل على واحد مجانًا من",
   keyFree:"— النموذج المستخدم هنا مجاني (20 طلبًا/دقيقة، 50/يوم لحساب جديد).",
   privacyNote:"الخصوصية: نقاط نهاية النماذج المجانية قد تسجّل ما يُرسل إليها. هذا مقبول لعرض تجريبي بفاتورتك الخاصة — أما فواتير العملاء الحقيقية فاستخدم لها لاحقًا نموذجًا مدفوعًا.",
@@ -878,7 +911,7 @@ ar:{
   sampleNote:"مستقل تقنية معلومات خيالي في هانوفر يفوتر شركة GmbH خيالية — دون الحاجة إلى ملف.",
   downloadPdf:"تنزيل كملف PDF",
   footerTitle:"عن هذا النموذج الأولي",
-  footerAbout:"نموذج أولي عام بُني لاستكشاف تحوّل ألمانيا إلى الفوترة الإلكترونية. كل شيء يعمل في متصفحك: بدون خادم وبدون حساب وبدون بيانات محفوظة. الشيء الوحيد الذي يغادر جهازك هو صورة الفاتورة التي تختار إرسالها إلى OpenRouter بمفتاحك الخاص.",
+  footerAbout:"نموذج أولي عام بُني لاستكشاف تحوّل ألمانيا إلى الفوترة الإلكترونية. كل شيء يعمل في متصفحك: بدون خادم وبدون حساب وبدون بيانات محفوظة. الشيء الوحيد الذي يغادر جهازك هو صورة الفاتورة التي تختار إرسالها إلى مزود الذكاء الاصطناعي الذي تختاره (OpenRouter أو Google Gemini) بمفتاحك الخاص.",
   disclaimer:"إخلاء مسؤولية: تتحقق هذه الأداة من الصيغة والاكتمال وفق أساسيات EN 16931. وهي ليست استشارة ضريبية أو قانونية، ولا تغني عن مراجعة الفاتورة بنفسك أو سؤال مستشارك الضريبي Steuerberater.",
   invoiceWord:"فاتورة", vatIdLabel:"الرقم الضريبي", buyerRefLabel:"مرجع المشتري",
   subtotalNet:"المجموع الصافي", vatTotalLabel:"مجموع الضريبة", grossTotal:"المجموع الإجمالي",
@@ -894,6 +927,10 @@ ar:{
   errInvalidJson:"تعذّر فهم إجابة الذكاء الاصطناعي كبيانات فاتورة. يرجى المحاولة مجددًا — صورة أوضح ومستقيمة للفاتورة تساعد عادة.",
   errAiGeneric:"أعادت خدمة الذكاء الاصطناعي خطأ ({status}). يرجى المحاولة بعد قليل.",
   errNetwork:"تعذّر الوصول إلى OpenRouter. يرجى التحقق من اتصالك بالإنترنت والمحاولة مجددًا.",
+  errNoKeyGemini:"يرجى إدخال مفتاح Google AI Studio API أولًا. يمكنك إنشاء مفتاح مجاني من aistudio.google.com/app/apikey.",
+  errBadKeyGemini:"رفض Google Gemini هذا المفتاح. يرجى التأكد من نسخ المفتاح كاملًا من Google AI Studio وأنه ما زال نشطًا.",
+  errRateGemini:"تم بلوغ حد المعدل (429) في خطة Gemini المجانية. يرجى الانتظار قليلًا ثم المحاولة مجددًا.",
+  errNetworkGemini:"تعذّر الوصول إلى Google Gemini. يرجى التحقق من اتصالك بالإنترنت والمحاولة مجددًا.",
   errPdfRender:"تعذّر تحويل ملف PDF هذا إلى صور في متصفحك. يرجى رفع الفاتورة كصورة بدلًا من ذلك — صورة أو لقطة شاشة للفاتورة تعمل جيدًا.",
   errFileType:"نوع الملف هذا غير مدعوم هنا. يرجى رفع PDF أو JPG أو PNG لفاتورتك.",
   errXmlType:"لا يبدو هذا ملف XML. يرجى اختيار ملف .xml الخاص بالفاتورة الإلكترونية.",
@@ -1764,6 +1801,15 @@ function buildXRechnung(d){
   x += "</Invoice>\n";
   return x;
 }
+function dropApiKeys(){
+  /* Both providers' keys live in sessionStorage only and are dropped
+     as soon as the task is done. */
+  try{
+    sessionStorage.removeItem("er_api_key");
+    sessionStorage.removeItem("er_gemini_api_key");
+  }catch(e){}
+  $("api-key").value = "";
+}
 function downloadXml(){
   if(!validate()) return;
   var d = collectForm();
@@ -1774,9 +1820,8 @@ function downloadXml(){
   a.download = (d.number || "xrechnung").replace(/[^\w\-]+/g,"_") + ".xml";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-  /* Task complete: drop the API key from the session, as promised. */
-  try{ sessionStorage.removeItem("er_api_key"); }catch(e){}
-  $("api-key").value = "";
+  /* Task complete: drop the API keys from the session, as promised. */
+  dropApiKeys();
   setProgress(4);
   setAlert("make-done","success",
     "<b>"+esc(t("keyDroppedTitle"))+"</b>"+esc(t("keyDroppedBody")));
@@ -1784,8 +1829,7 @@ function downloadXml(){
 }
 function resetMake(){
   clearMakeFile();
-  try{ sessionStorage.removeItem("er_api_key"); }catch(e){}
-  $("api-key").value = "";
+  dropApiKeys();
   reviewShown = false;
   $("review-panel").classList.add("hidden");
   setAlert("make-status","",""); setAlert("make-done","",""); setAlert("make-file-error","","");
@@ -1881,8 +1925,90 @@ function parseModelJson(data){
   if(start<0 || end<=start) throw new Error("no-json");
   return JSON.parse(text.slice(start,end+1));
 }
+/* ================= AI provider (OpenRouter default, or Google Gemini) ================= */
+var GEMINI_MODEL = "gemini-2.5-flash";
+var aiProvider = "openrouter";
+function providerStorageKey(provider){
+  return provider==="gemini" ? "er_gemini_api_key" : "er_api_key";
+}
+function updateProviderUI(){
+  var isGemini = aiProvider==="gemini";
+  $("key-title").textContent = t(isGemini ? "keyTitleGemini" : "keyTitle");
+  $("key-label").textContent = t(isGemini ? "keyLabelGemini" : "keyLabel");
+  $("key-get").textContent = t(isGemini ? "keyGetGemini" : "keyGet");
+  var link = $("key-help-link");
+  link.href = isGemini ? "https://aistudio.google.com/app/apikey" : "https://openrouter.ai/keys";
+  link.textContent = isGemini ? "aistudio.google.com/app/apikey" : "openrouter.ai/keys";
+  $("key-free").textContent = t(isGemini ? "keyFreeGemini" : "keyFree");
+  $("api-key").placeholder = isGemini ? "AIza…" : "sk-or-…";
+  $("model-primary-label").textContent = t(isGemini ? "modelLabel" : "modelPrimaryLabel");
+  $("model-primary-code").textContent = isGemini ? GEMINI_MODEL : PRIMARY_MODEL;
+  $("model-free-tier").textContent = isGemini ? " " + t("modelFreeTier") : "";
+  $("model-fallback-row").classList.toggle("hidden", isGemini);
+}
+function callGemini(key){
+  var parts = [{text:EXTRACT_PROMPT}];
+  uploadedImages.forEach(function(url){
+    var m = String(url).match(/^data:([^;,]+);base64,(.*)$/);
+    if(m) parts.push({inline_data:{mime_type:m[1], data:m[2]}});
+  });
+  return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL +
+      ":generateContent?key=" + encodeURIComponent(key), {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      contents:[{parts:parts}],
+      generationConfig:{temperature:0, maxOutputTokens:4000}
+    })
+  });
+}
+function extractWithGemini(key){
+  if(!uploadedImages.length){ setAlert("make-status","error",esc(t("errNoFile"))); return; }
+  if(!key){ setAlert("make-status","error",esc(t("errNoKeyGemini"))); $("api-key").focus(); return; }
+  try{ sessionStorage.setItem("er_gemini_api_key", key); }catch(e){}
+  var btn = $("extract-btn");
+  btn.disabled = true;
+  setAlert("make-status","info",'<span class="spinner" style="display:inline-block;vertical-align:-3px;margin-inline-end:8px"></span>'+esc(t("reading")));
+  callGemini(key)
+    .then(function(resp){
+      if(resp.ok) return resp.json();
+      return resp.text().then(function(body){
+        var err = new Error("http-"+resp.status);
+        err.status = resp.status;
+        if(resp.status===400 && /API_KEY_INVALID|API key not valid|invalid api key/i.test(body||""))
+          err.badKey = true;
+        throw err;
+      }, function(){
+        var err = new Error("http-"+resp.status); err.status = resp.status; throw err;
+      });
+    })
+    .then(function(data){
+      var text = "";
+      try{
+        text = data.candidates[0].content.parts
+          .map(function(part){ return part.text||""; }).join("");
+      }catch(e){}
+      var parsed;
+      try{
+        if(!text) throw new Error("empty");
+        /* Reuse the OpenRouter reply parser on the Gemini text. */
+        parsed = parseModelJson({choices:[{message:{content:text}}]});
+      }catch(e){ setAlert("make-status","error",esc(t("errInvalidJson"))); return; }
+      fillForm(normalizeExtracted(parsed));
+      setAlert("make-status","success",esc(t("extractedOk")));
+      $("review-panel").scrollIntoView({behavior:"smooth",block:"start"});
+    })
+    .catch(function(err){
+      if(err && err.badKey) setAlert("make-status","error",esc(t("errBadKeyGemini")));
+      else if(err && err.status===429) setAlert("make-status","error",esc(t("errRateGemini")));
+      else if(err && err.status) setAlert("make-status","error",esc(tf("errAiGeneric",{status:err.status})));
+      else setAlert("make-status","error",esc(t("errNetworkGemini")));
+    })
+    .then(function(){ btn.disabled = false; });
+}
 function extractWithAi(){
   var key = $("api-key").value.trim();
+  if(aiProvider==="gemini"){ extractWithGemini(key); return; }
   if(!uploadedImages.length){ setAlert("make-status","error",esc(t("errNoFile"))); return; }
   if(!key){ setAlert("make-status","error",esc(t("errNoKey"))); $("api-key").focus(); return; }
   try{ sessionStorage.setItem("er_api_key", key); }catch(e){}
@@ -1947,6 +2073,7 @@ function applyLang(newLang){
   }
   var kt = $("key-toggle");
   kt.textContent = $("api-key").type==="password" ? t("show") : t("hide");
+  updateProviderUI();
 }
 function setupDropzone(dropId, inputId, handler){
   var drop = $(dropId), input = $(inputId);
@@ -2000,10 +2127,24 @@ $("demo-btn").addEventListener("click", function(){
   setAlert("make-status","success",esc(t("demoLoaded")));
   $("review-panel").scrollIntoView({behavior:"smooth",block:"start"});
 });
+$("ai-provider").addEventListener("change", function(){
+  /* Keep each provider's key separate in sessionStorage, and show the
+     newly selected provider's saved key (if any) in the field. */
+  try{
+    var current = $("api-key").value.trim();
+    if(current) sessionStorage.setItem(providerStorageKey(aiProvider), current);
+    else sessionStorage.removeItem(providerStorageKey(aiProvider));
+  }catch(e){}
+  aiProvider = this.value==="gemini" ? "gemini" : "openrouter";
+  try{
+    $("api-key").value = sessionStorage.getItem(providerStorageKey(aiProvider)) || "";
+  }catch(e){ $("api-key").value = ""; }
+  updateProviderUI();
+});
 $("api-key").addEventListener("input", function(){
   try{
-    if(this.value.trim()) sessionStorage.setItem("er_api_key", this.value.trim());
-    else sessionStorage.removeItem("er_api_key");
+    if(this.value.trim()) sessionStorage.setItem(providerStorageKey(aiProvider), this.value.trim());
+    else sessionStorage.removeItem(providerStorageKey(aiProvider));
   }catch(e){}
 });
 $("key-toggle").addEventListener("click", function(){

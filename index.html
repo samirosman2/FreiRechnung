@@ -1891,7 +1891,7 @@ function extractWithAi(){
   setAlert("make-status","info",'<span class="spinner" style="display:inline-block;vertical-align:-3px;margin-inline-end:8px"></span>'+esc(t("reading")));
   function handleResponse(resp, isFallback){
     if(resp.ok) return resp.json();
-    if((resp.status===404 || resp.status===429) && !isFallback){
+    if((resp.status===404 || resp.status===429 || (resp.status>=500 && resp.status<600)) && !isFallback){
       setAlert("make-status","info",'<span class="spinner" style="display:inline-block;vertical-align:-3px;margin-inline-end:8px"></span>'+esc(t("readingFallback")));
       return callModel(FALLBACK_MODEL, key).then(function(r2){ return handleResponse(r2, true); });
     }
